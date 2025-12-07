@@ -1,0 +1,69 @@
+# Crypto Analyzer Pro - Model Retraining Cron Jobs
+# Install these cron jobs using: crontab -e
+# Then paste the contents below and save
+
+# Model retraining every 24 hours at 6:00 AM
+0 6 * * * cd /path/to/crypto-analyzer-pro && /usr/bin/python3 scripts/model_retrain_scheduler.py --run-once
+
+# Performance check every 6 hours
+0 */6 * * * cd /path/to/crypto-analyzer-pro && /usr/bin/python3 scripts/model_retrain_scheduler.py --check-performance
+
+# Weekly full retraining with force on Sundays at 2:00 AM
+0 2 * * 0 cd /path/to/crypto-analyzer-pro && /usr/bin/python3 scripts/model_retrain_scheduler.py --retrain
+
+# Daily backup of model files at 3:00 AM
+0 3 * * * cd /path/to/crypto-analyzer-pro && /usr/bin/python3 -c "
+import shutil
+from datetime import datetime
+from pathlib import Path
+
+# Create backup directory if it doesn't exist
+backup_dir = Path('model_backups')
+backup_dir.mkdir(exist_ok=True)
+
+# Backup model files
+model_files = ['app/models/pump_dump_model.pkl', 'app/models/scaler.pkl']
+timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+for model_file in model_files:
+    if Path(model_file).exists():
+        backup_file = backup_dir / f'{Path(model_file).stem}_{timestamp}.pkl'
+        shutil.copy2(model_file, backup_file)
+        print(f'Backed up {model_file} to {backup_file}')
+"
+
+# Log rotation - keep only last 30 days of logs
+0 4 * * * cd /path/to/crypto-analyzer-pro && /usr/bin/python3 -c "
+import os
+from datetime import datetime, timedelta
+from pathlib import Path
+
+# Keep logs for 30 days
+log_dir = Path('.')
+cutoff_date = datetime.now() - timedelta(days=30)
+
+for log_file in log_dir.glob('*.log'):
+    if log_file.stat().st_mtime < cutoff_date.timestamp():
+        log_file.unlink()
+        print(f'Removed old log file: {log_file}')
+
+print('Log rotation completed')
+"
+
+# Health check every hour
+0 * * * * cd /path/to/crypto-analyzer-pro && /usr/bin/python3 -c "
+import requests
+import sys
+from pathlib import Path
+
+try:
+    # Simple health check - check if main script runs without errors
+    result = os.system('python3 main_optimized.py --help > /dev/null 2>&1')
+    if result == 0:
+        print('Health check passed')
+    else:
+        print('Health check failed - main script has errors')
+        # Could send alert here
+except Exception as e:
+    print(f'Health check error: {e}')
+"

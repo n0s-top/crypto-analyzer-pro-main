@@ -1,0 +1,61 @@
+# ============================
+# Python
+# ============================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pkl
+
+# ============================
+# Virtual env
+# ============================
+.env
+.venv/
+env/
+venv/
+
+# ============================
+# Config & Secrets
+# ============================
+# Env & config files
+.env
+config.yaml
+config/*.yaml
+
+# Database
+*.db
+
+# ============================
+# Logs & Caches
+# ============================
+*.log
+*.json
+.pytest_cache/
+.qodo/
+
+# ============================
+# Models & Checkpoints
+# ============================
+app/models/*.pkl
+models/
+checkpoints/
+runs/
+
+# ============================
+# Deployment
+# ============================
+deployments/production/*.yml
+deployments/production/deploy.sh
+
+# ============================
+# Monitoring
+# ============================
+monitoring/*.yml
+monitoring/*.json
+
+# ============================
+# Misc
+# ============================
+.DS_Store
+*.swp
